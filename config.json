@@ -1,0 +1,43 @@
+{
+  "id": "karachi",
+  "title": "Quetta ki Hawa?",
+  "subtitle": "Where does Karachi's wind come from?",
+  "intro": "An animated map of a year of wind over southern Pakistan, with a back-path from Karachi that tests the popular idea that its cool breeze arrives from Quetta.",
+  "city": {
+    "name": "Karachi",
+    "lat": 24.86,
+    "lon": 67.01
+  },
+  "reference": {
+    "name": "Quetta",
+    "lat": 30.18,
+    "lon": 66.99,
+    "radiusKm": 150
+  },
+  "bounds": {
+    "south": 23,
+    "north": 31,
+    "west": 63,
+    "east": 71
+  },
+  "timezone": "Asia/Karachi",
+  "defaultDate": "2026-12-29",
+  "defaultHour": 17,
+  "station": {
+    "icao": "OPKC",
+    "name": "Karachi airport"
+  },
+  "windSplit": {
+    "bearing": 215,
+    "a": "the sea side",
+    "b": "the land side",
+    "title": "When does the sea breeze take over?",
+    "blurb": "Share of hours with the wind coming from the sea side of Karachi's coast (within 90° of south-west)."
+  },
+  "windFarm": {
+    "name": "Gharo–Jhimpir wind corridor (approx.)",
+    "lat": 24.95,
+    "lon": 68.0,
+    "radiusKm": 45
+  }
+}

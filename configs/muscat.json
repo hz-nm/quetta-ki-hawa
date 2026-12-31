@@ -1,0 +1,19 @@
+{
+  "id": "muscat",
+  "title": "Where does Muscat's wind come from?",
+  "subtitle": "Across the Gulf of Oman",
+  "intro": "A hot, dry port facing north-east across the Gulf of Oman, with mountains behind it. Same monsoon seasons as Karachi, different coast.",
+  "city": { "name": "Muscat", "lat": 23.59, "lon": 58.41 },
+  "bounds": { "south": 20, "north": 28, "west": 54, "east": 62 },
+  "timezone": "Asia/Muscat",
+  "defaultDate": "2026-12-29",
+  "defaultHour": 17,
+  "station": { "icao": "OOMS", "name": "Muscat airport" },
+  "windSplit": {
+    "bearing": 30,
+    "a": "the sea side",
+    "b": "the land side",
+    "title": "When does the sea breeze take over?",
+    "blurb": "Share of hours with the wind coming from the sea side of Muscat's coast (within 90° of north-east)."
+  }
+}

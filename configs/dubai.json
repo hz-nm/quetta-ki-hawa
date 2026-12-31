@@ -1,0 +1,19 @@
+{
+  "id": "dubai",
+  "title": "Where does Dubai's wind come from?",
+  "subtitle": "A desert city on the Gulf",
+  "intro": "A flat desert coast on the Persian Gulf. The sea lies to the north-west, so the sea breeze and the shamal both arrive from that side.",
+  "city": { "name": "Dubai", "lat": 25.2, "lon": 55.27 },
+  "bounds": { "south": 21, "north": 29, "west": 51, "east": 59 },
+  "timezone": "Asia/Dubai",
+  "defaultDate": "2026-12-29",
+  "defaultHour": 17,
+  "station": { "icao": "OMDB", "name": "Dubai airport" },
+  "windSplit": {
+    "bearing": 320,
+    "a": "the sea side",
+    "b": "the land side",
+    "title": "When does the sea breeze take over?",
+    "blurb": "Share of hours with the wind coming from the sea side of Dubai's coast (within 90° of north-west)."
+  }
+}

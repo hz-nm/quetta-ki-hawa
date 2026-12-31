@@ -1,0 +1,19 @@
+{
+  "id": "doha",
+  "title": "Where does Doha's wind come from?",
+  "subtitle": "A peninsula in the Gulf",
+  "intro": "Doha sits on the Gulf side of a desert peninsula, so winds can arrive across land from the west or across water from the east.",
+  "city": { "name": "Doha", "lat": 25.29, "lon": 51.53 },
+  "bounds": { "south": 21, "north": 29, "west": 47, "east": 55 },
+  "timezone": "Asia/Qatar",
+  "defaultDate": "2026-12-29",
+  "defaultHour": 17,
+  "station": { "icao": "OTHH", "name": "Hamad airport" },
+  "windSplit": {
+    "bearing": 75,
+    "a": "the sea side",
+    "b": "the land side",
+    "title": "When does the sea breeze take over?",
+    "blurb": "Share of hours with the wind coming from the sea side of Doha's coast (within 90° of east-north-east)."
+  }
+}

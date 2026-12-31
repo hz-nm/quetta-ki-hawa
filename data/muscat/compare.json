@@ -1,0 +1,12 @@
+{
+ "hours_wind": 7692,
+ "hours_temp": 8633,
+ "speed_bias_ms": -0.73,
+ "speed_mae_ms": 1.05,
+ "vector_rmse_ms": 2.17,
+ "direction_hours": 3856,
+ "direction_mean_abs_deg": 23,
+ "direction_bias_deg": -2,
+ "temp_bias_c": 1.03,
+ "temp_mae_c": 1.63
+}

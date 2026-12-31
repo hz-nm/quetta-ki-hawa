@@ -1,0 +1,13 @@
+{
+  "id": "lahore",
+  "title": "Where does Lahore's wind come from?",
+  "subtitle": "An inland example",
+  "intro": "The same map for an inland city, with Delhi as the reference place. No coast, so the wind is split by whether it arrives from the Delhi side.",
+  "city": { "name": "Lahore", "lat": 31.55, "lon": 74.34 },
+  "reference": { "name": "Delhi", "lat": 28.61, "lon": 77.21, "radiusKm": 150 },
+  "bounds": { "south": 27, "north": 35, "west": 70, "east": 78 },
+  "timezone": "Asia/Karachi",
+  "defaultDate": "2026-12-29",
+  "defaultHour": 17,
+  "station": { "icao": "OPLA", "name": "Lahore airport" }
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "doha",
+  "name": "Doha",
+  "config": "configs/doha.json"
+ },
+ {
+  "id": "dubai",
+  "name": "Dubai",
+  "config": "configs/dubai.json"
+ },
+ {
+  "id": "gwadar",
+  "name": "Gwadar",
+  "config": "configs/gwadar.json"
+ },
+ {
+  "id": "karachi",
+  "name": "Karachi",
+  "config": "config.json"
+ },
+ {
+  "id": "lahore",
+  "name": "Lahore",
+  "config": "configs/lahore.json"
+ },
+ {
+  "id": "muscat",
+  "name": "Muscat",
+  "config": "configs/muscat.json"
+ }
+]

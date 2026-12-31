@@ -1,0 +1,4 @@
+data/*/cache-*/
+data/_naturalearth/
+__pycache__/
+*.pyc

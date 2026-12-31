@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the wind come from?</title>
+<style>
+:root{--bg:#0a1120;--card:#111b30;--line:#22304d;--text:#e8eef8;--mute:#9db0cb;--sea:#5b8def;--land:#d98c5f;--accent:#ffd166;--ar:.891}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg)}
+a{color:#8fb8ff}
+header{padding:18px clamp(14px,3vw,32px) 8px;max-width:1500px;margin:auto}
+.toprow{display:flex;gap:12px 20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,3.4vw,34px);letter-spacing:-.01em;line-height:1.15}
+h1 span{color:var(--accent)}
+.sub{color:var(--mute);margin:6px 0 10px;max-width:70ch}
+.badge{display:inline-block;border:1px solid #6b5a2a;background:#2a2410;color:#ffe49a;border-radius:99px;padding:3px 12px;font-size:12.5px}
+.citypick{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+main{max-width:1500px;margin:auto;padding:8px clamp(14px,3vw,32px) 40px;display:grid;gap:18px;grid-template-columns:min(calc((100vh - 170px)*var(--ar)),60vw) minmax(300px,1fr);align-items:start}
+main>*{min-width:0}
+.stage{position:relative;aspect-ratio:var(--ar);width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0c1a2e;touch-action:manipulation}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;right:10px;top:10px;background:#0a1120cc;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mute)}
+.legend i{display:block;height:8px;width:150px;border-radius:4px;margin:3px 0;background:linear-gradient(90deg,#9ad0f5,#7be0c3,#f6e27a,#ff9e5e,#ff5f87)}
+.legend .sc{display:flex;justify-content:space-between}
+.side{display:grid;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.when{font-size:clamp(22px,3vw,30px);font-weight:650;letter-spacing:-.01em;line-height:1.15}
+.when small{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,select{font:inherit;color:var(--text);background:#18274a;border:1px solid #2c3f6b;border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover{background:#1f3260}
+button[aria-pressed=true]{background:#2a4a96;border-color:#5b8def}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.play{min-width:84px;font-weight:600}
+.chips button{padding:3px 9px;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.stripwrap{position:relative;margin-top:12px;touch-action:none;cursor:pointer}
+.stripwrap canvas{display:block;width:100%;border-radius:6px}
+.cursor{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--accent);box-shadow:0 0 0 1px #000a;pointer-events:none}
+.months{display:flex;font-size:11px;color:var(--mute);margin-top:3px;position:relative;height:14px}
+.months span{position:absolute;transform:translateX(-50%)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.stage.placing{cursor:crosshair;outline:2px solid var(--accent);outline-offset:-2px}
+.fun{font-size:10.5px;letter-spacing:.04em;text-transform:none;background:#2a4a96;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 12px;margin-top:12px}
+.fgrid label{font-size:12px;color:var(--mute);display:grid;gap:3px}
+input[type=number]{width:100%;font:inherit;color:var(--text);background:#0c1423;border:1px solid #2c3f6b;border-radius:6px;padding:4px 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+.kpis div{background:#0c1423;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpis b{display:block;font-size:20px;line-height:1.15}
+.kpis span{font-size:11.5px;color:var(--mute)}
+.dock.float{position:sticky;bottom:10px;margin-top:10px;z-index:5;box-shadow:0 8px 30px #000a;background:#0f1a30f2;backdrop-filter:blur(6px)}
+.dock.float .when{font-size:20px}
+.dock.float .when small{display:inline;margin-left:8px}
+.dock.float .stripwrap{margin-top:8px}
+.big{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.big .n{font-size:30px;font-weight:650;line-height:1}
+.big .n small{font-size:13px;color:var(--mute);font-weight:400;margin-left:3px}
+.big .l{font-size:12px;color:var(--mute);margin-top:3px}
+.compass{width:64px;height:64px;flex:none}
+.obs{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--mute);font-size:13.5px}
+.obs b{color:var(--text);font-weight:600}
+.verdict{font-size:15.5px}
+.verdict .yes{color:#7be0c3}.verdict .no{color:#ffb4a2}
+.note{color:var(--mute);font-size:12.5px;margin-top:6px}
+.findings{grid-column:1/-1;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.findings h3{margin:0 0 4px;font-size:16px}
+.findings p{margin:6px 0;color:var(--mute)}
+.findings p strong{color:var(--text)}
+svg text{fill:var(--mute);font-size:11px}
+svg .v{fill:var(--text);font-weight:600}
+footer{grid-column:1/-1;color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+footer p{margin:4px 0}
+#err{display:none;padding:14px;margin:18px;border:1px solid #a33;background:#2a1010;border-radius:10px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);background:#0c1a2e}
+/* large map: the map takes the full width and the page scrolls; the time panel stays in view */
+main.large{grid-template-columns:minmax(0,1fr)}
+main.large .hero{width:100%;max-width:1180px;margin:0 auto}
+main.large .side{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}#bigmap{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="toprow">
+    <h1 id="h1"></h1>
+    <label class="citypick">City <select id="city" aria-label="Choose a city"></select></label>
+  </div>
+  <p class="sub" id="intro"></p>
+  <span class="badge">Archived weather-model output, not station readings. Air paths are estimates from 10 m winds.</span>
+</header>
+<div id="err"></div>
+<main id="main">
+  <div class="hero" id="hero">
+    <div class="stage" id="stage" aria-label="Wind map">
+      <canvas id="cBase"></canvas><canvas id="cFlow"></canvas><canvas id="cTop"></canvas><canvas id="cTurb"></canvas>
+      <div class="legend" aria-hidden="true">Wind speed
+        <i></i><div class="sc"><span>0</span><span>5</span><span>10+ m/s</span></div></div>
+      <div class="loading" id="loading">Loading a year of wind…</div>
+    </div>
+  </div>
+
+  <div class="side" id="side">
+    <section class="card dock" id="dock" aria-label="Time control">
+      <h2>When</h2>
+      <div class="when" id="when"></div>
+      <div class="stripwrap" id="stripwrap" title="Click or drag: across = day, down = hour of day">
+        <canvas id="strip" aria-hidden="true"></canvas><div class="cursor" id="cursor"></div>
+      </div>
+      <div class="months" id="months" aria-hidden="true"></div>
+      <div class="key" id="key"></div>
+      <div class="row">
+        <button class="play" id="play" aria-pressed="false">▶ Play</button>
+        <select id="rate" aria-label="Play speed"><option value="2">Slow</option><option value="5" selected>Normal</option><option value="16">Fast</option></select>
+        <button id="share">Copy link</button>
+        <button id="bigmap" aria-pressed="false" title="Fill the page width with the map (key: L)">⤢ Large map</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Pick a moment">
+      <h2>Pick a moment</h2>
+      <input type="range" id="day" min="0" max="364" step="1" aria-label="Day of the year">
+      <div class="row chips" id="hours" role="group" aria-label="Hour of day"></div>
+      <div class="row chips" id="presets" role="group" aria-label="Jump to a month"></div>
+      <div class="note">Space plays or pauses. Left and right arrow keys step 3 hours.</div>
+    </section>
+
+    <section class="card" aria-label="City now">
+      <h2 id="kTitle"></h2>
+      <div class="big">
+        <svg class="compass" viewBox="-32 -32 64 64" aria-hidden="true">
+          <circle r="29" fill="none" stroke="#2c3f6b" stroke-width="1.5"/>
+          <text x="0" y="-19" text-anchor="middle" font-size="9">N</text>
+          <g id="needle"><path d="M0,-21 L7,6 L0,1 L-7,6 Z" fill="#ffd166" stroke="#000a" stroke-width="1"/></g>
+        </svg>
+        <div><div class="n" id="kSpeed"></div><div class="l">wind speed</div></div>
+        <div><div class="n" id="kDir"></div><div class="l" id="kDirL"></div></div>
+        <div><div class="n" id="kTemp"></div><div class="l">temperature</div></div>
+      </div>
+      <div class="obs" id="kObs"></div>
+    </section>
+
+    <section class="card" aria-label="Air path">
+      <h2 id="pTitle"></h2>
+      <div class="verdict" id="path"></div>
+      <div class="note">Back-path stepped hourly through the 10 m wind. It ignores vertical movement of air, so treat it as a guide to the general source region, not a precise route.</div>
+    </section>
+  </div>
+
+  <section class="card" id="farm" aria-label="Wind farm" style="grid-column:1/-1">
+    <h2>Wind farm <span class="fun">just for fun</span></h2>
+    <div class="row" style="margin-top:0">
+      <button id="fPlace" aria-pressed="false">＋ Place turbines on the map</button>
+      <button id="fExample">Example farm</button>
+      <button id="fUndo">Undo</button>
+      <button id="fClear">Clear</button>
+      <span class="note" id="fHint" style="margin:0"></span>
+    </div>
+    <div class="fgrid">
+      <label>Turbine model <select id="fModel"><option value="small">Small, 1.5 MW</option><option value="std" selected>Standard, 3 MW</option><option value="large">Large, 5 MW</option><option value="custom">Custom</option></select></label>
+      <label>Rated power (MW) <input type="number" id="fP" min="0.1" max="20" step="0.1"></label>
+      <label>Rotor diameter (m) <input type="number" id="fD" min="10" max="250" step="1"></label>
+      <label>Hub height (m) <input type="number" id="fH" min="10" max="200" step="1"></label>
+      <label>Cut-in speed (m/s) <input type="number" id="fCi" min="1" max="8" step="0.5"></label>
+      <label>Rated speed (m/s) <input type="number" id="fR" min="5" max="20" step="0.5"></label>
+      <label>Cut-out speed (m/s) <input type="number" id="fCo" min="15" max="40" step="1"></label>
+      <label>Wind shear exponent <input type="number" id="fA" min="0.05" max="0.4" step="0.01"></label>
+      <label>Other losses (%) <input type="number" id="fL" min="0" max="40" step="1"></label>
+    </div>
+    <div class="kpis" id="fOut"></div>
+    <div class="findings" style="margin-top:12px"><div><h3 style="font-size:14px">Energy by month (GWh)</h3><div id="fBars"></div></div><div class="note" id="fNote" style="align-self:end"></div></div>
+  </section>
+
+  <section class="findings" aria-label="What the year shows" id="findings">
+    <div class="card" id="fQuetta"><h3 id="fQT"></h3><div id="quetta"></div></div>
+    <div class="card"><h3 id="fST"></h3><div id="season"></div></div>
+    <div class="card" id="fCompare"><h3 id="fCT"></h3><div id="compare"></div></div>
+  </section>
+
+  <footer>
+    <p id="credits"></p>
+    <p>Code is MIT licensed; field definitions are in <a href="data/DATA.md">data/DATA.md</a>.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const HR = 3600e3, DAY = 86400e3, KM_DEG = 111.32;
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const RAMP = [[0,"#9ad0f5"],[2.5,"#7be0c3"],[5,"#f6e27a"],[7.5,"#ff9e5e"],[10,"#ff5f87"]];
+const P16 = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const compass = d => P16[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+const pad = n => String(n).padStart(2, "0");
+const rad = Math.PI / 180;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const hex = c => [1,3,5].map(i => parseInt(c.slice(i, i+2), 16));
+const RAMPRGB = RAMP.map(([s, c]) => [s, hex(c)]);
+function ramp(s) {                                   // speed (m/s) -> "rgb()"
+  if (s <= 0) return `rgb(${RAMPRGB[0][1]})`;
+  for (let i = 1; i < RAMPRGB.length; i++) if (s <= RAMPRGB[i][0]) {
+    const [a, ca] = RAMPRGB[i-1], [b, cb] = RAMPRGB[i], f = (s - a) / (b - a);
+    return `rgb(${ca.map((x, k) => Math.round(x + (cb[k] - x) * f))})`;
+  }
+  return `rgb(${RAMPRGB[RAMPRGB.length-1][1]})`;
+}
+
+let cfg, CITY, REF, RADIUS_KM, SPLIT, TZ, cities = [];
+let meta, kar, obs, cmp, land, places, NI, NJ, NS, N, U, V, t0ms, stepMs, lat0, lat1, lon0, lon1, dlat, dlon, DIR;
+let nDays, stepOf, dayOfStep, slotOfStep, rowOfPhase, phaseOfRow, startPhase, firstDay;
+
+/* ---------- config and data ---------- */
+async function getJSON(url, optional) {
+  try { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return await r.json(); }
+  catch (e) { if (optional) return null; throw e; }
+}
+const bearingTo = (a, b) => (Math.atan2((b.lon - a.lon) * Math.cos(a.lat * rad), b.lat - a.lat) / rad + 360) % 360;
+async function loadConfig() {
+  cities = (await getJSON("data/cities.json", 1)) || [];
+  const want = new URLSearchParams(location.search).get("city");
+  const entry = want && cities.find(c => c.id === want);        // only cities listed in data/cities.json
+  cfg = await getJSON(entry ? entry.config : "config.json");
+  CITY = cfg.city; REF = cfg.reference || null; RADIUS_KM = REF ? REF.radiusKm || 150 : 0; TZ = cfg.timezone;
+  SPLIT = cfg.windSplit || (REF ? {bearing: bearingTo(CITY, REF), a: `the ${REF.name} side`, b: "the opposite side"}
+                                : {bearing: 0, a: "the north", b: "the south"});
+  DIR = `data/${cfg.id}/`;
+  const b = cfg.bounds, mid = (b.south + b.north) / 2;
+  document.documentElement.style.setProperty("--ar", ((b.east - b.west) * Math.cos(mid * rad) / (b.north - b.south)).toFixed(4));
+  $("#h1").innerHTML = `${esc(cfg.title)} <span>${esc(cfg.subtitle || "")}</span>`;
+  $("#intro").textContent = cfg.intro || "";
+  document.title = `${cfg.title} ${cfg.subtitle || ""}`.trim();
+  const sel = $("#city");
+  const list = cities.length ? cities : [{id: cfg.id, name: CITY.name, config: "config.json"}];
+  sel.innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  sel.value = cfg.id;
+  sel.onchange = () => {
+    const c = list.find(x => x.id === sel.value), u = new URL(location.href);
+    u.hash = ""; if (c.config === "config.json") u.searchParams.delete("city"); else u.searchParams.set("city", c.id);
+    location.href = u.toString();
+  };
+}
+async function load() {
+  [meta, kar, land] = await Promise.all([getJSON(DIR + "meta.json"), getJSON(DIR + "city.json"), getJSON(DIR + "land.json")]);
+  [obs, cmp, places] = await Promise.all([getJSON(DIR + "obs.json", 1), getJSON(DIR + "compare.json", 1), getJSON(DIR + "places.json", 1)]);
+  const raw = new Int8Array(await (await fetch(DIR + "wind.bin")).arrayBuffer());
+  NI = meta.lats.length; NJ = meta.lons.length; NS = meta.steps; N = NI * NJ;
+  if (raw.length !== NS * N * 2) throw new Error("wind.bin does not match meta.json");
+  lat0 = meta.lats[0]; lat1 = meta.lats[NI-1]; lon0 = meta.lons[0]; lon1 = meta.lons[NJ-1];
+  dlat = meta.lats[1] - lat0; dlon = meta.lons[1] - lon0;
+  U = new Float32Array(NS * N); V = new Float32Array(NS * N);
+  for (let i = 0; i < NS * N; i++) {
+    const a = raw[2*i], b = raw[2*i+1];
+    if (a === meta.missing || b === meta.missing) { U[i] = V[i] = NaN; }
+    else { U[i] = a * meta.scale; V[i] = b * meta.scale; }
+  }
+  t0ms = Date.parse(meta.start); stepMs = meta.stepHours * HR;
+  if (Date.parse(kar.time[0] + "Z") !== t0ms) throw new Error("City series does not start with the grid");
+}
+
+/* ---------- time: every displayed time uses the city's IANA zone, so daylight saving and half-hour zones just work ---------- */
+let dtf;
+const offCache = new Map();
+function offsetMs(ms) {                              // local time minus UTC, in ms, at that instant
+  const k = Math.floor(ms / 900000);
+  let v = offCache.get(k);
+  if (v === undefined) {
+    const P = {};
+    for (const x of dtf.formatToParts(new Date(k * 900000))) P[x.type] = +x.value;
+    v = Date.UTC(P.year, P.month - 1, P.day, P.hour === 24 ? 0 : P.hour, P.minute, P.second) - k * 900000;
+    offCache.set(k, v);
+  }
+  return v;
+}
+const pk = ms => { const d = new Date(ms + offsetMs(ms)); return {y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes(), wd:d.getUTCDay()}; };
+const localDayNum = ms => Math.floor((ms + offsetMs(ms)) / DAY);
+function localToUtc(y, m, d, h) { const g = Date.UTC(y, m, d, h); let u = g - offsetMs(g); u = g - offsetMs(u); return u; }
+const stepMsAt = s => t0ms + s * stepMs;
+const fmtDate = ms => { const p = pk(ms); return `${WD[p.wd]} ${p.d} ${MON[p.m]} ${p.y}`; };
+const fmtHour = ms => { const p = pk(ms); return `${pad(p.h)}:${pad(p.mi)}`; };
+const isoKey = ms => { const p = pk(ms); return `${p.y}-${pad(p.m+1)}-${pad(p.d)}T${pad(p.h)}`; };
+const utcLabel = ms => { const o = offsetMs(ms) / 60000, a = Math.abs(o); return `UTC${o < 0 ? "−" : "+"}${Math.floor(a / 60)}${a % 60 ? ":" + pad(a % 60) : ""}`; };
+const dayMid = d => (firstDay + d) * DAY + 12 * HR - offsetMs(t0ms + d * DAY);
+
+function indexTime() {
+  firstDay = localDayNum(t0ms);
+  startPhase = Math.floor(new Date(t0ms).getUTCHours() / meta.stepHours);
+  const per = 24 / meta.stepHours;                   // steps per day (8)
+  const mid = t0ms + NS * stepMs / 2, off = offsetMs(mid) / 60000;
+  const lm = p => (((p * meta.stepHours * 60 + off) % 1440) + 1440) % 1440;
+  phaseOfRow = [...Array(per).keys()].sort((a, b) => lm(a) - lm(b));   // rows run from the earliest to the latest local time
+  rowOfPhase = []; phaseOfRow.forEach((p, r) => rowOfPhase[p] = r);
+  dayOfStep = new Int16Array(NS); slotOfStep = new Int8Array(NS);
+  for (let s = 0; s < NS; s++) { dayOfStep[s] = localDayNum(stepMsAt(s)) - firstDay; slotOfStep[s] = rowOfPhase[(s + startPhase) % per]; }
+  nDays = dayOfStep[NS-1] + 1;
+  stepOf = new Int16Array(nDays * per).fill(-1);
+  for (let s = 0; s < NS; s++) { const i = dayOfStep[s] * per + slotOfStep[s]; if (stepOf[i] < 0) stepOf[i] = s; }
+}
+const ROWS = () => phaseOfRow.length;
+function stepFor(day, row) {                         // nearest available step to a day and row
+  const R = ROWS();
+  for (let r = 0; r < R; r++) for (const k of [row - r, row + r]) if (k >= 0 && k < R && stepOf[day*R+k] >= 0) return stepOf[day*R+k];
+  return 0;
+}
+
+/* ---------- wind field ---------- */
+let wu = 0, wv = 0;
+function sample(lat, lon, tf) {                      // bilinear in space, linear in time; false if outside/missing
+  if (lat < lat0 || lat > lat1 || lon < lon0 || lon > lon1) return false;
+  const fi = (lat - lat0) / dlat, fj = (lon - lon0) / dlon;
+  const i = Math.min(Math.floor(fi), NI - 2), j = Math.min(Math.floor(fj), NJ - 2), a = fi - i, b = fj - j;
+  const ta = Math.max(0, Math.min(NS - 1, Math.floor(tf))), tb = Math.min(ta + 1, NS - 1), c = Math.max(0, Math.min(1, tf - ta));
+  let su = 0, sv = 0;
+  for (const [t, wt] of [[ta, 1 - c], [tb, c]]) {
+    if (wt === 0) continue;
+    const o = t * N + i * NJ + j;
+    const w00 = (1-a)*(1-b), w01 = (1-a)*b, w10 = a*(1-b), w11 = a*b;
+    const u = U[o]*w00 + U[o+1]*w01 + U[o+NJ]*w10 + U[o+NJ+1]*w11;
+    const v = V[o]*w00 + V[o+1]*w01 + V[o+NJ]*w10 + V[o+NJ+1]*w11;
+    if (u !== u || v !== v) return false;
+    su += u * wt; sv += v * wt;
+  }
+  wu = su; wv = sv; return true;
+}
+const kmBetween = (a, b) => Math.hypot((a.lon - b.lon) * KM_DEG * Math.cos((a.lat + b.lat) / 2 * rad), (a.lat - b.lat) * KM_DEG);
+function distToSeg(p, a, b) {                        // km from point p to segment a-b (flat approximation around p)
+  const k = Math.cos(p.lat * rad) * KM_DEG;
+  const ax = (a.lon - p.lon) * k, ay = (a.lat - p.lat) * KM_DEG, bx = (b.lon - p.lon) * k, by = (b.lat - p.lat) * KM_DEG;
+  const dx = bx - ax, dy = by - ay, L = dx*dx + dy*dy;
+  const f = L ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L)) : 0;
+  return Math.hypot(ax + f*dx, ay + f*dy);
+}
+
+/* ---------- back-trajectory: midpoint (RK2) steps of 1 h, backwards from the city.
+   A degree of longitude shrinks with cos(latitude), so the longitude change is divided by it at every step. ---------- */
+function backPath(step, hours = 48) {
+  const pts = [{lat: CITY.lat, lon: CITY.lon, h: 0}];
+  const perHour = 1 / meta.stepHours, k = 3600 / (KM_DEG * 1000);   // degrees of latitude per (m/s * hour)
+  let p = pts[0], tf = step, stop = "done";
+  for (let h = 1; h <= hours; h++) {
+    if (tf - perHour < 0) { stop = "data"; break; }
+    if (!sample(p.lat, p.lon, tf)) { stop = "edge"; break; }
+    const mid = {lat: p.lat - wv * k / 2, lon: p.lon - wu * k / 2 / Math.cos(p.lat * rad)};
+    if (!sample(mid.lat, mid.lon, tf - perHour / 2)) { stop = "edge"; break; }
+    const q = {lat: p.lat - wv * k, lon: p.lon - wu * k / Math.cos(mid.lat * rad), h};
+    tf -= perHour;
+    if (q.lat < lat0 || q.lat > lat1 || q.lon < lon0 || q.lon > lon1) { stop = "edge"; break; }
+    pts.push(q); p = q;
+  }
+  let near = Infinity, nearAt = 0, far = 0;
+  for (let i = 0; i < pts.length; i++) {
+    far = Math.max(far, kmBetween(pts[i], CITY));
+    if (REF && i) { const d = distToSeg(REF, pts[i-1], pts[i]); if (d < near) { near = d; nearAt = pts[i].h; } }
+  }
+  return {pts, stop, near, nearAt, far, hours: pts[pts.length-1].h};
+}
+
+/* ---------- year statistics (all computed from the data on load) ---------- */
+let stats;
+const sideOf = d => Math.cos((d - SPLIT.bearing) * rad) > 0;
+function computeStats() {
+  const m = Array.from({length: 12}, () => ({n: 0, hit: 0, sea: 0, hrs: 0}));
+  let n = 0, hit = 0, edge = 0; const far = [];
+  for (let s = 0; s < NS; s++) {
+    const tr = backPath(s);
+    if (tr.stop === "data") continue;                // too early in the series to trace a full path
+    const mo = pk(stepMsAt(s)).m;
+    n++; m[mo].n++; if (tr.stop === "edge") edge++;
+    far.push(tr.far);
+    if (REF && tr.near <= RADIUS_KM) { hit++; m[mo].hit++; }
+  }
+  const dayShare = new Float32Array(nDays), dayN = new Float32Array(nDays);
+  for (let h = 0; h < kar.time.length; h++) {
+    const sp = kar.wind_speed_10m[h], d = kar.wind_direction_10m[h];
+    if (sp == null || d == null || sp < 1) continue;
+    const ms = t0ms + h * HR, mo = pk(ms).m, day = localDayNum(ms) - firstDay, a = sideOf(d);
+    m[mo].hrs++; if (a) m[mo].sea++;
+    dayN[day]++; if (a) dayShare[day]++;
+  }
+  const raw = Array.from(dayShare, (x, i) => dayN[i] ? x / dayN[i] : NaN), smooth = [];
+  for (let i = 0; i < nDays; i++) {                  // 15-day centred mean
+    let a = 0, c = 0;
+    for (let j = Math.max(0, i - 7); j <= Math.min(nDays - 1, i + 7); j++) if (raw[j] === raw[j]) { a += raw[j]; c++; }
+    smooth.push(c ? a / c : NaN);
+  }
+  let run = {from: 0, to: -1}, cur = null;           // longest stretch where side A is in the majority
+  smooth.forEach((v, i) => { if (v >= .5) { cur = cur && cur.to === i - 1 ? {from: cur.from, to: i} : {from: i, to: i}; if (cur.to - cur.from > run.to - run.from) run = cur; } });
+  far.sort((a, b) => a - b);
+  stats = {m, n, hit, edge, medFar: far[far.length >> 1], run, refKm: REF ? kmBetween(CITY, REF) : 0};
+}
+
+/* ---------- canvas plumbing ---------- */
+const cBase = $("#cBase"), cFlow = $("#cFlow"), cTop = $("#cTop"), stage = $("#stage");
+const cTurb = $("#cTurb"), gB = cBase.getContext("2d"), gF = cFlow.getContext("2d"), gT = cTop.getContext("2d"), gW = cTurb.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const X = lon => (lon - lon0) / (lon1 - lon0) * W, Y = lat => (lat1 - lat) / (lat1 - lat0) * H;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const r = stage.getBoundingClientRect();
+  W = Math.round(r.width * DPR); H = Math.round(r.height * DPR);
+  for (const c of [cBase, cFlow, cTop, cTurb]) { c.width = W; c.height = H; }
+  drawBase(); gF.clearRect(0, 0, W, H); if (reduce) staticStreaks(); drawTop();
+}
+function label(g, text, x, y, u, size, col, weight) {   // text with a dark halo so it reads on land and sea
+  g.font = `${weight || 600} ${size * u}px system-ui`; g.lineWidth = 4 * u; g.lineJoin = "round";
+  g.strokeStyle = "#000d"; g.strokeText(text, x, y); g.fillStyle = col; g.fillText(text, x, y);
+}
+function drawBase() {
+  const g = gB, u = DPR;
+  g.fillStyle = "#0c1a2e"; g.fillRect(0, 0, W, H);
+  g.beginPath();
+  for (const ring of land) ring.forEach(([lo, la], i) => i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)));
+  g.fillStyle = "#1c2b42"; g.fill("evenodd");
+  g.strokeStyle = "#6f8fb8"; g.lineWidth = 1.2 * u; g.lineJoin = "round"; g.stroke();
+  g.strokeStyle = "#ffffff10"; g.lineWidth = 1 * u; g.fillStyle = "#9db0cb88"; g.font = `${10*u}px system-ui`;
+  for (let la = Math.ceil(lat0); la <= lat1; la++) { g.beginPath(); g.moveTo(0, Y(la)); g.lineTo(W, Y(la)); g.stroke(); if (la % 2 === 0 && la > lat0) g.fillText(Math.abs(la) + "°" + (la < 0 ? "S" : "N"), 4*u, Y(la) - 3*u); }
+  for (let lo = Math.ceil(lon0); lo <= lon1; lo++) { g.beginPath(); g.moveTo(X(lo), 0); g.lineTo(X(lo), H); g.stroke(); if (lo % 2 !== 0 && lo > lon0) g.fillText(Math.abs(lo) + "°" + (lo < 0 ? "W" : "E"), X(lo) + 3*u, H - 4*u); }
+}
+
+/* ---------- state ---------- */
+let tf = 0, shown = -1, playing = false, last = 0, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let traj = null;
+
+function arrow(g, x, y, ang, len, col, u) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), x0 = x - dx*len/2, y0 = y - dy*len/2, x1 = x + dx*len/2, y1 = y + dy*len/2, h = 5.5*u;
+  const head = () => { g.beginPath(); g.moveTo(x1 + dx*h*.6, y1 + dy*h*.6); g.lineTo(x1 - dx*h*.6 - dy*h*.8, y1 - dy*h*.6 + dx*h*.8); g.lineTo(x1 - dx*h*.6 + dy*h*.8, y1 - dy*h*.6 - dx*h*.8); g.closePath(); };
+  g.lineCap = "round";
+  g.strokeStyle = "#000b"; g.lineWidth = 4*u; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); head(); g.fillStyle = "#000b"; g.fill(); g.stroke();
+  g.strokeStyle = col; g.lineWidth = 2*u; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); head(); g.fillStyle = col; g.fill();
+}
+function drawTop() {
+  if (!meta) return;
+  const g = gT, u = DPR; g.clearRect(0, 0, W, H);
+  const stride = Math.max(1, Math.round(1 / dlat));        // one arrow per degree
+  for (let i = 0; i < NI; i += stride) for (let j = 0; j < NJ; j += stride) {
+    const la = meta.lats[i], lo = meta.lons[j];
+    if (!sample(la, lo, tf)) continue;
+    const sp = Math.hypot(wu, wv);
+    arrow(g, X(lo), Y(la), Math.atan2(-wv, wu), (8 + Math.min(sp, 12) * 2.1) * W / (600 * u) * u, ramp(sp), u);
+  }
+  const taken = [];                                        // label boxes already placed, to avoid overlaps
+  const spot = (p, text, size) => ({x: X(p.lon) + 10*u, y: Y(p.lat) - 8*u, w: text.length * size * .62 * u, h: size * 1.2 * u});
+  const free = b => !taken.some(t => b.x < t.x + t.w && b.x + b.w > t.x && b.y - b.h < t.y && b.y > t.y - t.h);
+  for (const m of [CITY, ...(REF ? [REF] : [])]) taken.push(spot(m, m.name, 13));
+  for (const p of places || []) {                          // nearby towns: context for maps with no coast
+    const b = spot(p, p.name, 11);
+    if (!free(b)) continue; taken.push(b);
+    g.beginPath(); g.arc(X(p.lon), Y(p.lat), 2.5*u, 0, 7); g.fillStyle = "#c8d4e6"; g.fill();
+    label(g, p.name, b.x, b.y, u, 11, "#b6c4d9", 500);
+  }
+  if (REF) {                                               // reference radius
+    const pxKm = H / ((lat1 - lat0) * KM_DEG);
+    g.setLineDash([5*u, 5*u]); g.strokeStyle = "#ffffff99"; g.lineWidth = 1.2*u;
+    g.beginPath(); g.arc(X(REF.lon), Y(REF.lat), RADIUS_KM * pxKm, 0, 7); g.stroke(); g.setLineDash([]);
+  }
+  if (cfg.windFarm) {                                      // the wind corridor, if this city has one
+    const f = cfg.windFarm, pxKm = H / ((lat1 - lat0) * KM_DEG);
+    g.setLineDash([3*u, 4*u]); g.strokeStyle = "#7be0c3cc"; g.lineWidth = 1.5*u;
+    g.beginPath(); g.arc(X(f.lon), Y(f.lat), f.radiusKm * pxKm, 0, 7); g.stroke(); g.setLineDash([]);
+    label(g, f.name, X(f.lon) - f.radiusKm * pxKm, Y(f.lat) + f.radiusKm * pxKm + 13*u, u, 11, "#7be0c3", 600);
+  }
+  if (traj && traj.pts.length > 1) {
+    const pts = traj.pts;
+    g.lineJoin = "round"; g.lineCap = "round";
+    g.strokeStyle = "#000c"; g.lineWidth = 6*u; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p.lon), Y(p.lat)) : g.moveTo(X(p.lon), Y(p.lat))); g.stroke();
+    g.strokeStyle = "#fff"; g.lineWidth = 3*u; g.stroke();
+    for (const p of pts) if (p.h % 12 === 0 && p.h) {
+      g.beginPath(); g.arc(X(p.lon), Y(p.lat), 4.5*u, 0, 7); g.fillStyle = "#ffd166"; g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1.5*u; g.stroke();
+      label(g, `${p.h} h`, X(p.lon) + 8*u, Y(p.lat) + 4*u, u, 11, "#fff");
+    }
+    const e = pts[pts.length - 1];
+    if (e.h % 12) { g.beginPath(); g.arc(X(e.lon), Y(e.lat), 4*u, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#000"; g.stroke(); }
+  }
+  const place = (p, col, big) => {
+    g.beginPath(); g.arc(X(p.lon), Y(p.lat), (big ? 6 : 4.5)*u, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 2*u; g.strokeStyle = "#000"; g.stroke();
+    label(g, p.name, X(p.lon) + 10*u, Y(p.lat) - 8*u, u, 13, "#fff", 700);
+  };
+  if (REF) place(REF, "#c9b6ff");
+  place(CITY, "#ffd166", true);
+}
+
+/* ---------- particles ---------- */
+const NP = () => Math.round(Math.min(6000, Math.max(900, W * H / (DPR*DPR) / 130)));
+let parts = [];
+const K_SEC = 330;                                   // simulated seconds per animation frame (time-lapse)
+function spawn(p) { p.lat = lat0 + Math.random() * (lat1 - lat0); p.lon = lon0 + Math.random() * (lon1 - lon0); p.age = 0; p.life = 50 + Math.random() * 80; return p; }
+function flowFrame() {
+  const g = gF, u = DPR;
+  if (parts.length !== NP()) { parts = Array.from({length: NP()}, () => spawn({})); }
+  g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.075)"; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "source-over"; g.lineWidth = 1.3 * u; g.lineCap = "round";
+  const buckets = Array.from({length: 6}, () => []);
+  for (const p of parts) {
+    if (p.age++ > p.life || !sample(p.lat, p.lon, tf)) { spawn(p); continue; }
+    const sp = Math.hypot(wu, wv), x0 = X(p.lon), y0 = Y(p.lat);
+    p.lat += wv * K_SEC / (KM_DEG * 1000); p.lon += wu * K_SEC / (KM_DEG * 1000 * Math.cos(p.lat * rad));
+    buckets[Math.min(5, Math.floor(sp / 2))].push(x0, y0, X(p.lon), Y(p.lat));
+  }
+  buckets.forEach((b, i) => {
+    if (!b.length) return; g.strokeStyle = ramp(i * 2 + 1); g.globalAlpha = .85; g.beginPath();
+    for (let k = 0; k < b.length; k += 4) { g.moveTo(b[k], b[k+1]); g.lineTo(b[k+2], b[k+3]); }
+    g.stroke();
+  });
+  g.globalAlpha = 1;
+}
+function staticStreaks() {                           // for reduced-motion: one still image of streamlines
+  const g = gF, u = DPR; g.clearRect(0, 0, W, H); g.lineWidth = 1.4 * u; g.lineCap = "round";
+  for (let n = 0; n < 900; n++) {
+    let la = lat0 + Math.random() * (lat1 - lat0), lo = lon0 + Math.random() * (lon1 - lon0);
+    g.beginPath(); g.moveTo(X(lo), Y(la)); let sp = 0;
+    for (let k = 0; k < 14; k++) { if (!sample(la, lo, tf)) break; sp = Math.hypot(wu, wv); la += wv * K_SEC / (KM_DEG*1000); lo += wu * K_SEC / (KM_DEG*1000*Math.cos(la*rad)); g.lineTo(X(lo), Y(la)); }
+    g.strokeStyle = ramp(sp); g.globalAlpha = .6; g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------- panels ---------- */
+const fmt1 = x => (Math.round(x * 10) / 10).toFixed(1);
+function render(step) {
+  const ms = stepMsAt(step), h = step * meta.stepHours, day = dayOfStep[step];
+  $("#when").innerHTML = `${fmtDate(ms)}, ${fmtHour(ms)}<small>${esc(TZ)} (${utcLabel(ms)}) · ${new Date(ms).toISOString().slice(0,16).replace("T"," ")} UTC</small>`;
+  $("#day").value = day;
+  document.querySelectorAll("#hours button").forEach(b => {
+    const row = +b.dataset.slot; b.textContent = fmtHour(stepMsAt(stepFor(day, row)));
+    b.setAttribute("aria-pressed", String(row === slotOfStep[step]));
+  });
+  const mo = pk(ms).m;
+  document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.mo === mo)));
+  $("#cursor").style.left = `${(day + .5) / nDays * $("#stripwrap").clientWidth - 1}px`;
+
+  const sp = kar.wind_speed_10m[h], d = kar.wind_direction_10m[h], t = kar.temperature_2m[h];
+  $("#kSpeed").innerHTML = `${fmt1(sp)}<small>m/s</small>`;
+  $("#kDir").innerHTML = `${compass(d)}<small>${Math.round(d)}°</small>`;
+  $("#kDirL").textContent = `wind comes from · blows towards ${compass(d + 180)}`;
+  $("#kTemp").innerHTML = `${fmt1(t)}<small>°C</small>`;
+  $("#needle").setAttribute("transform", `rotate(${d + 180})`);
+  const st = cfg.station;
+  if (obs && st && obs.wind_speed[h] != null) {
+    const os = obs.wind_speed[h], od = obs.wind_direction[h], ot = obs.temperature[h];
+    $("#kObs").innerHTML = `${esc(st.name || st.icao)} (${esc(st.icao)}) reported <b>${fmt1(os)} m/s</b>` + (od != null && os > .5 ? ` from <b>${compass(od)} (${Math.round(od)}°)</b>` : " (calm or variable)") + (ot != null ? `, <b>${fmt1(ot)} °C</b>` : "") + ". The model is a grid average, so expect differences.";
+  } else $("#kObs").textContent = obs ? "No airport report for this hour." : "";
+
+  traj = backPath(step); drawTop();
+  const end = traj.pts[traj.pts.length - 1], brg = bearingTo(CITY, end), dist = kmBetween(end, CITY);
+  const where = traj.hours < 2 ? "the path leaves the mapped area almost immediately" : `${traj.hours} h ago it was about <strong>${Math.round(dist / 10) * 10} km ${compass(brg)}</strong> of ${esc(CITY.name)}`;
+  const why = traj.stop === "edge" ? ` (the path leaves the map there, so it cannot be followed further)` : traj.stop === "data" ? " (the data starts there)" : "";
+  let verdict = `${where}${why}.`;
+  if (REF) verdict += "<br>" + (traj.near <= RADIUS_KM
+    ? `<span class="yes">It passed within ${RADIUS_KM} km of ${esc(REF.name)}</span> (closest ${Math.round(traj.near)} km, ${traj.nearAt} h earlier).`
+    : `<span class="no">It did not pass near ${esc(REF.name)}</span> (closest ${Math.round(traj.near)} km; ${esc(REF.name)} is ${Math.round(stats.refKm)} km from ${esc(CITY.name)}).`);
+  $("#path").innerHTML = verdict;
+  if (typeof farmNowUI === "function" && farm) farmNowUI();
+  if (!playing) history.replaceState(null, "", "#t=" + isoKey(ms));
+  shown = step;
+}
+function setStep(s) { tf = Math.max(0, Math.min(NS - 1, s)); if (Math.round(tf) !== shown) render(Math.round(tf)); else drawTop(); if (reduce) staticStreaks(); }
+
+/* ---------- findings ---------- */
+function bars(vals, labels, color, unit) {
+  const w = 360, h = 150, pl = 30, pb = 18, bw = (w - pl) / vals.length, mx = Math.max(...vals.map(v => v ?? 0)), max = unit !== "%" && mx <= 10 ? Math.max(1, Math.ceil(mx)) : Math.max(10, Math.ceil(mx / 10) * 10);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">`;
+  for (const g of [0, max / 2, max]) { const y = h - pb - (h - pb - 8) * g / max; s += `<line x1="${pl}" x2="${w}" y1="${y}" y2="${y}" stroke="#22304d"/><text x="${pl-5}" y="${y+4}" text-anchor="end">${+g.toFixed(1)}${unit}</text>`; }
+  vals.forEach((v, i) => {
+    if (v == null) return;
+    const bh = (h - pb - 8) * v / max, x = pl + i * bw + 3;
+    s += `<rect x="${x}" y="${h-pb-bh}" width="${bw-6}" height="${bh}" rx="2" fill="${color}"><title>${labels[i]}: ${Math.round(v)}${unit}</title></rect>`;
+    s += `<text x="${x+(bw-6)/2}" y="${h-4}" text-anchor="middle">${labels[i][0]}</text>`;
+    if (v >= 0.5) s += `<text class="v" x="${x+(bw-6)/2}" y="${h-pb-bh-3}" text-anchor="middle">${v < 10 ? v.toFixed(1) : Math.round(v)}</text>`;
+  });
+  return s + "</svg>";
+}
+const dateOfDay = d => { const p = pk(dayMid(d)); return `${p.d} ${MON[p.m]}`; };
+function findings() {
+  const C = esc(CITY.name);
+  $("#fQuetta").style.display = REF ? "" : "none";
+  if (REF) {
+    const R = esc(REF.name), q = stats.m.map(x => x.n ? x.hit / x.n * 100 : null), pct = stats.hit / stats.n * 100;
+    const hi = q.map(v => v == null ? -1 : v).reduce((b, v, i, a) => v > a[b] ? i : b, 0);
+    $("#fQT").textContent = `Did air reach ${CITY.name} from ${REF.name}?`;
+    $("#quetta").innerHTML = bars(q, MON, "#c9b6ff", "%") +
+      `<p>Share of the ${stats.n.toLocaleString()} back-paths (one every ${meta.stepHours} hours) that came within ${RADIUS_KM} km of ${R} in the 48 hours before reaching ${C}.</p>` +
+      `<p><strong>${stats.hit} of ${stats.n.toLocaleString()} (${pct.toFixed(1)}%)</strong> did over the year${stats.hit ? `, most often in <strong>${MON[hi]}</strong> (${q[hi].toFixed(1)}% of that month's paths)` : ""}. ` +
+      `In 48 hours a typical path covers about <strong>${Math.round(stats.medFar / 10) * 10} km</strong> from ${C}; ${R} is ${Math.round(stats.refKm)} km away. ` +
+      `${Math.round(stats.edge / stats.n * 100)}% of paths leave the mapped area first, so their later history is unknown.</p>` +
+      `<p class="note">Method limits: 10 m winds only, no vertical motion, ${fmt1(dlat)}° grid. A near miss at this resolution is not proof either way.</p>`;
+  }
+  const s = stats.m.map(x => x.hrs ? x.sea / x.hrs * 100 : null);
+  $("#fST").textContent = SPLIT.title || `When does the wind come from ${SPLIT.a}?`;
+  $("#season").innerHTML = bars(s, MON, "#5b8def", "%") +
+    `<p>${esc(SPLIT.blurb || `Share of hours with the wind coming from ${SPLIT.a}: within 90° of ${compass(SPLIT.bearing)} (${Math.round(SPLIT.bearing)}°) as seen from ${CITY.name}.`)}</p>` +
+    `<p>${stats.run.to >= stats.run.from ? `Smoothed over 15 days, wind from ${esc(SPLIT.a)} is in the majority from about <strong>${dateOfDay(stats.run.from)}</strong> to <strong>${dateOfDay(stats.run.to)}</strong> (${stats.run.to - stats.run.from + 1} days). Outside that stretch the two sides are close to evenly split and swap often.` : `Wind from ${esc(SPLIT.b)} is in the majority all year in this window.`}</p>`;
+  const st = cfg.station, has = cmp && st;
+  $("#fCompare").style.display = has ? "" : "none";
+  if (has) {
+    $("#fCT").textContent = `How well does the model match ${st.name || st.icao}?`;
+    $("#compare").innerHTML = `<p>Model compared with ${esc(st.name || st.icao)} (${esc(st.icao)}) observations over ${cmp.hours_wind.toLocaleString()} matching hours:</p>
+       <p>• Wind speed: the model is <strong>${Math.abs(cmp.speed_bias_ms)} m/s ${cmp.speed_bias_ms < 0 ? "lower" : "higher"}</strong> on average (typical gap ${cmp.speed_mae_ms} m/s).<br>
+       • Direction: off by <strong>${cmp.direction_mean_abs_deg}°</strong> on average (hours with both winds ≥ 2 m/s).<br>
+       • Vector error: ${cmp.vector_rmse_ms} m/s.<br>
+       • Temperature: ${cmp.temp_bias_c > 0 ? "+" : "−"}${Math.abs(cmp.temp_bias_c)} °C bias, typical gap ${cmp.temp_mae_c} °C.</p>
+       <p class="note">The model cell is a grid average, so it is smoother than a single airport anemometer.</p>`;
+  }
+}
+
+/* ---------- year strip: the city's wind across the whole year (day across, hour of day down) ---------- */
+function drawStrip() {
+  const c = $("#strip"), cw = $("#stripwrap").clientWidth, rows = ROWS(), rh = 9;
+  if (!cw) return;
+  c.width = Math.round(cw * DPR); c.height = rows * rh * DPR; c.style.height = rows * rh + "px";
+  const g = c.getContext("2d"), cwid = c.width / nDays, rhh = c.height / rows;
+  g.fillStyle = "#0c1423"; g.fillRect(0, 0, c.width, c.height);
+  const sea = hex("#5b8def"), landc = hex("#d98c5f");
+  for (let s = 0; s < NS; s++) {
+    const h = s * meta.stepHours, sp = kar.wind_speed_10m[h], d = kar.wind_direction_10m[h]; if (sp == null || d == null) continue;
+    const col = sideOf(d) ? sea : landc, a = .25 + .75 * Math.min(sp / 8, 1);
+    g.fillStyle = `rgba(${col},${a})`; g.fillRect(dayOfStep[s] * cwid, slotOfStep[s] * rhh, Math.ceil(cwid), Math.ceil(rhh) - 1);
+  }
+  const mm = $("#months"); mm.innerHTML = "";
+  for (let d = 0; d < nDays; d++) { const p = pk(dayMid(d)); if (p.d === 15) { const sp = document.createElement("span"); sp.textContent = MON[p.m]; sp.style.left = (d + .5) / nDays * 100 + "%"; mm.append(sp); } }
+}
+
+
+/* ---------- wind farm (just for fun) ----------
+   Hub-height wind = 10 m wind x (hub height / 10)^shear exponent. Power follows a simple curve:
+   zero below cut-in, rising with the cube of speed up to rated speed, flat to cut-out, then off.
+   Wakes use the Jensen/Park model (thrust coefficient 0.8, decay 0.075), combined by root-sum-square. */
+const FARM_MAX = 150, WAKE_CT = 0.8, WAKE_K = 0.075;
+const MODELS = {small: {P: 1.5, D: 77, H: 80, ci: 3, r: 11.5, co: 25}, std: {P: 3, D: 112, H: 90, ci: 3, r: 12, co: 25}, large: {P: 5, D: 126, H: 100, ci: 3, r: 11.5, co: 25}};
+const TS = {...MODELS.std, a: 0.143, loss: 10};
+let turbines = [], farm = null, placing = false, farmTimer = 0, farmNow = null, stepMonth = null;
+let pNet = new Float64Array(0), pGross = new Float64Array(0), vF = new Float64Array(0), ux = new Float64Array(0), uy = new Float64Array(0), DX = new Float64Array(0), DY = new Float64Array(0);
+
+function pcurve(v) {
+  if (v < TS.ci || v >= TS.co) return 0;
+  if (v >= TS.r) return TS.P;
+  const a = TS.ci ** 3, b = TS.r ** 3; return TS.P * (v ** 3 - a) / (b - a);
+}
+function farmPrepare() {
+  const n = turbines.length, m = 111320, k = Math.cos(turbines[0].lat * rad);
+  pNet = new Float64Array(n); pGross = new Float64Array(n); vF = new Float64Array(n); ux = new Float64Array(n); uy = new Float64Array(n);
+  DX = new Float64Array(n * n); DY = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    DX[i*n+j] = (turbines[i].lon - turbines[j].lon) * m * k; DY[i*n+j] = (turbines[i].lat - turbines[j].lat) * m;
+  }
+}
+function farmStep(t) {                               // fills pNet / pGross (MW per turbine) for time step t
+  const n = turbines.length, hubF = (TS.H / 10) ** TS.a, keep = 1 - TS.loss / 100;
+  for (let i = 0; i < n; i++) {
+    if (!sample(turbines[i].lat, turbines[i].lon, t)) { vF[i] = ux[i] = uy[i] = 0; continue; }
+    const s = Math.hypot(wu, wv); vF[i] = s * hubF; ux[i] = s ? wu / s : 0; uy[i] = s ? wv / s : 0;
+  }
+  for (let i = 0; i < n; i++) {
+    let d2 = 0;
+    for (let j = 0; j < n; j++) {
+      if (j === i || vF[j] < TS.ci) continue;        // a stopped turbine casts no wake
+      const dx = DX[i*n+j], dy = DY[i*n+j], along = dx * ux[j] + dy * uy[j];
+      if (along <= 0) continue;                      // turbine i is not downwind of j
+      if (Math.abs(dx * uy[j] - dy * ux[j]) < TS.D / 2 + WAKE_K * along) {
+        const d = (1 - Math.sqrt(1 - WAKE_CT)) * (TS.D / (TS.D + 2 * WAKE_K * along)) ** 2; d2 += d * d;
+      }
+    }
+    pGross[i] = pcurve(vF[i]) * keep; pNet[i] = pcurve(vF[i] * (1 - Math.sqrt(d2))) * keep;
+  }
+}
+function farmCompute() {
+  const n = turbines.length;
+  if (!n) { farm = null; farmNow = null; farmUI(); return; }
+  if (!stepMonth) { stepMonth = new Int8Array(NS); for (let s = 0; s < NS; s++) stepMonth[s] = pk(stepMsAt(s)).m; }
+  farmPrepare();
+  const net = new Float32Array(NS), month = new Float64Array(12);
+  let eNet = 0, eGross = 0, vSum = 0;
+  for (let t = 0; t < NS; t++) {
+    farmStep(t);
+    let a = 0, g = 0, v = 0; for (let i = 0; i < n; i++) { a += pNet[i]; g += pGross[i]; v += vF[i]; }
+    net[t] = a; eNet += a * meta.stepHours; eGross += g * meta.stepHours; vSum += v / n;
+    month[stepMonth[t]] += a * meta.stepHours / 1000;
+  }
+  const cap = n * TS.P;
+  farm = {n, cap, net, month, gwh: eNet / 1000, cf: eNet / (cap * NS * meta.stepHours), wake: eGross ? 1 - eNet / eGross : 0, vHub: vSum / NS};
+  farmUI();
+}
+const farmSoon = () => { clearTimeout(farmTimer); farmTimer = setTimeout(() => { farmCompute(); farmSave(); }, 120); };
+function farmUI() {
+  const out = $("#fOut"), n = turbines.length;
+  $("#fHint").textContent = placing ? "Click the map to add a turbine, click a turbine to remove it." : n ? "" : "Place turbines on the map, or start with the example farm.";
+  if (!farm) { out.innerHTML = ""; $("#fBars").innerHTML = ""; $("#fNote").textContent = ""; farmNowUI(); return; }
+  const f = (x, d = 1) => x.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d});
+  out.innerHTML = `<div><b id="fNow"></b><span id="fNowL">right now</span></div>
+    <div><b>${f(farm.gwh)} GWh</b><span>per year (${n} turbine${n > 1 ? "s" : ""}, ${f(farm.cap)} MW)</span></div>
+    <div><b>${f(farm.cf * 100, 0)}%</b><span>capacity factor</span></div>
+    <div><b>${f(farm.wake * 100)}%</b><span>lost to wakes</span></div>
+    <div><b>${f(farm.vHub)} m/s</b><span>average hub-height wind</span></div>`;
+  $("#fBars").innerHTML = bars(Array.from(farm.month), MON, "#7be0c3", " GWh");
+  const low = cmp && cmp.speed_bias_ms < -0.3 ? ` Model winds run ${Math.abs(cmp.speed_bias_ms)} m/s low at ${cfg.station.name || cfg.station.icao}, so real output is probably higher.` : "";
+  $("#fNote").innerHTML = `A rough estimate, not an engineering study. Wind is 10 m model output scaled up to hub height with the shear exponent above, sampled every ${meta.stepHours} hours, with a simple wake model and a flat loss for everything else.${low}`;
+  farmNowUI();
+}
+function farmNowUI() {
+  const n = turbines.length; if (!n || !farm) { farmNow = null; turbDirty = true; return; }
+  const s = Math.max(0, Math.min(NS - 1, Math.round(tf)));
+  farmStep(s); farmNow = Float64Array.from(pNet, p => p / TS.P);
+  const mw = farm.net[s], el = $("#fNow"); if (!el) return;
+  el.textContent = `${mw.toLocaleString(undefined, {maximumFractionDigits: 1})} MW`;
+  $("#fNowL").textContent = `now (${Math.round(mw / farm.cap * 100)}% of capacity)`;
+}
+let turbDirty = true;
+function drawTurbines(now) {
+  const g = gW, u = DPR, sc = W / 600;
+  if (!turbines.length) { if (turbDirty) { g.clearRect(0, 0, W, H); turbDirty = false; } return; }
+  g.clearRect(0, 0, W, H);
+  turbines.forEach((p, i) => {
+    const x = X(p.lon), y = Y(p.lat), fr = farmNow ? farmNow[i] : 0;
+    let nn = Infinity; for (let j = 0; j < turbines.length; j++) if (j !== i) nn = Math.min(nn, Math.hypot(X(turbines[j].lon) - x, Y(turbines[j].lat) - y));
+    const L = Math.max(2.5 * u, Math.min(10 * sc, nn * .42));            // blades shrink when turbines are close together
+    const spin = reduce ? 0 : fr * now / 1000 * 4.2 + i;                  // faster blades = more power
+    g.lineCap = "round";
+    for (const [w, col] of [[4.2 * u, "#000c"], [2 * u, "#fff"]]) {
+      g.lineWidth = w; g.strokeStyle = col; g.beginPath();
+      for (let b = 0; b < 3; b++) { const a = spin + b * 2.0944; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); }
+      g.stroke();
+    }
+    g.beginPath(); g.arc(x, y, Math.min(3.2 * u, L * .45), 0, 7); g.fillStyle = fr > 0 ? ramp(fr * 10) : "#667"; g.fill(); g.lineWidth = 1.2 * u; g.strokeStyle = "#000"; g.stroke();
+  });
+}
+function farmSave() { try { localStorage.setItem("qkh-farm-" + cfg.id, JSON.stringify({turbines, TS, model: $("#fModel").value})); } catch {} }
+function farmFields(fromTS) {
+  const map = {fP: "P", fD: "D", fH: "H", fCi: "ci", fR: "r", fCo: "co", fA: "a", fL: "loss"};
+  for (const [id, k] of Object.entries(map)) { const el = $("#" + id); if (fromTS) el.value = TS[k]; else { const v = parseFloat(el.value); if (isFinite(v)) TS[k] = v; } }
+}
+function farmInit() {
+  try { const s = JSON.parse(localStorage.getItem("qkh-farm-" + cfg.id) || "null"); if (s) { turbines = s.turbines.slice(0, FARM_MAX); Object.assign(TS, s.TS); $("#fModel").value = s.model || "custom"; } } catch {}
+  farmFields(true);
+  for (const id of ["fP", "fD", "fH", "fCi", "fR", "fCo", "fA", "fL"]) $("#" + id).oninput = () => { $("#fModel").value = "custom"; farmFields(false); farmSoon(); };
+  $("#fModel").onchange = e => { if (MODELS[e.target.value]) { Object.assign(TS, MODELS[e.target.value]); farmFields(true); farmSoon(); } };
+  $("#fPlace").onclick = () => { placing = !placing; $("#fPlace").setAttribute("aria-pressed", String(placing)); stage.classList.toggle("placing", placing); farmUI(); };
+  $("#fUndo").onclick = () => { turbines.pop(); farmSoon(); };
+  $("#fClear").onclick = () => { turbines = []; farmSoon(); };
+  $("#fExample").onclick = () => {                      // 4 x 3 grid, 7 rotor diameters apart, around the corridor (or the city)
+    const c = cfg.windFarm || CITY, sp = 7 * TS.D, cols = 4, rows = 3; turbines = [];
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++)
+      turbines.push({lat: +(c.lat + (r - (rows - 1) / 2) * sp / 111320).toFixed(5), lon: +(c.lon + (q - (cols - 1) / 2) * sp / (111320 * Math.cos(c.lat * rad))).toFixed(5)});
+    farmSoon();
+  };
+  stage.addEventListener("click", e => {
+    if (!placing) return;
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const lon = lon0 + x / r.width * (lon1 - lon0), lat = lat1 - y / r.height * (lat1 - lat0);
+    const near = turbines.findIndex(p => Math.hypot((p.lon - lon) / (lon1 - lon0) * r.width, (p.lat - lat) / (lat1 - lat0) * r.height) < 12);
+    if (near >= 0) turbines.splice(near, 1);
+    else if (turbines.length < FARM_MAX) turbines.push({lat: +lat.toFixed(5), lon: +lon.toFixed(5)});
+    else { $("#fHint").textContent = `Limit of ${FARM_MAX} turbines.`; return; }
+    farmSoon();
+  });
+  farmCompute();
+}
+
+/* ---------- controls ---------- */
+function setLarge(on) {
+  $("#main").classList.toggle("large", on);
+  $("#dock").classList.toggle("float", on);
+  if (on) $("#hero").append($("#dock")); else $("#side").prepend($("#dock"));
+  $("#bigmap").setAttribute("aria-pressed", String(on)); $("#bigmap").textContent = on ? "⤡ Normal map" : "⤢ Large map";
+  try { localStorage.setItem("qkh-large", on ? "1" : ""); } catch {}
+  requestAnimationFrame(() => { if (!meta) return; resize(); drawStrip(); render(Math.round(tf)); });
+}
+function build() {
+  const hours = $("#hours");
+  for (let k = 0; k < ROWS(); k++) { const b = document.createElement("button"); b.dataset.slot = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => { pause(); setStep(stepFor(dayOfStep[Math.round(tf)], k)); }; hours.append(b); }
+  const days = $("#day"); days.max = nDays - 1; days.oninput = () => { pause(); setStep(stepFor(+days.value, slotOfStep[Math.round(tf)])); };
+  const pre = $("#presets"), seen = new Set();
+  for (let d = 0; d < nDays; d++) {
+    const p = pk(dayMid(d)); if (p.d !== 15 || seen.has(p.m)) continue; seen.add(p.m);
+    const b = document.createElement("button"); b.textContent = MON[p.m]; b.dataset.mo = p.m; b.setAttribute("aria-label", `Jump to mid ${MON[p.m]}`); b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { pause(); setStep(stepFor(d, slotOfStep[Math.round(tf)])); }; pre.append(b);
+  }
+  $("#key").innerHTML = `<span><i style="background:var(--sea)"></i>wind from ${esc(SPLIT.a)}</span><span><i style="background:var(--land)"></i>wind from ${esc(SPLIT.b)}</span><span>brighter = stronger</span>`;
+  $("#kTitle").textContent = `${CITY.name} at this moment`;
+  $("#pTitle").innerHTML = `Where was this air 48 hours earlier? <span style="text-transform:none;letter-spacing:0">(estimate)</span>`;
+  const sw = $("#stripwrap"), pick = e => { const r = sw.getBoundingClientRect(), d = Math.max(0, Math.min(nDays - 1, Math.floor((e.clientX - r.left) / r.width * nDays))), k = Math.max(0, Math.min(ROWS() - 1, Math.floor((e.clientY - r.top) / r.height * ROWS()))); pause(); setStep(stepFor(d, k)); };
+  sw.addEventListener("pointerdown", e => { sw.setPointerCapture(e.pointerId); pick(e); sw.onpointermove = pick; });
+  sw.addEventListener("pointerup", () => sw.onpointermove = null);
+  $("#play").onclick = () => playing ? pause() : play();
+  $("#bigmap").onclick = () => setLarge(!$("#main").classList.contains("large"));
+  $("#share").onclick = async () => { const b = $("#share"); try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied ✓"; } catch { prompt("Copy this link", location.href); } setTimeout(() => b.textContent = "Copy link", 1800); };
+  addEventListener("keydown", e => { if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)) return; if (e.key === " ") { e.preventDefault(); $("#play").click(); } if (e.key === "ArrowRight") { pause(); setStep(Math.round(tf) + 1); } if (e.key === "ArrowLeft") { pause(); setStep(Math.round(tf) - 1); } if (e.key.toLowerCase() === "l") $("#bigmap").click(); });
+  addEventListener("hashchange", () => { const s = fromHash(); if (s != null && s !== Math.round(tf)) { pause(); setStep(s); } });
+  new ResizeObserver(() => { resize(); drawStrip(); render(Math.round(tf)); }).observe(stage);
+}
+function nearestStep(ms) { const s = Math.round((ms - t0ms) / stepMs); return s >= 0 && s < NS ? s : null; }
+function fromHash() {
+  const m = /t=(\d{4})-(\d\d)-(\d\d)T(\d\d)/.exec(location.hash); if (!m) return null;
+  return nearestStep(localToUtc(+m[1], +m[2] - 1, +m[3], +m[4]));
+}
+function play() { if (reduce) return; playing = true; last = 0; $("#play").textContent = "❚❚ Pause"; $("#play").setAttribute("aria-pressed", "true"); }
+function pause() { if (!playing) return; playing = false; $("#play").textContent = "▶ Play"; $("#play").setAttribute("aria-pressed", "false"); history.replaceState(null, "", "#t=" + isoKey(stepMsAt(Math.round(tf)))); }
+function loop(now) {
+  if (!reduce) {
+    if (playing) { if (last) tf += (now - last) / 1000 * +$("#rate").value / 4; if (tf >= NS - 1) tf = 0; last = now; if (Math.round(tf) !== shown) render(Math.round(tf)); else drawTop(); }
+    flowFrame();
+  }
+  drawTurbines(now);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- start ---------- */
+(async () => {
+  try {
+    await loadConfig();
+    try { dtf = new Intl.DateTimeFormat("en-US", {timeZone: TZ, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"}); }
+    catch { throw new Error(`"${TZ}" is not a valid IANA time zone in the config`); }
+    await load(); indexTime(); computeStats(); build(); findings(); farmInit();
+    $("#credits").innerHTML = `Wind: archived weather-model output from the <a href="https://open-meteo.com/en/docs/historical-forecast-api">Open-Meteo Historical Forecast API</a> (CC BY 4.0), free for non-commercial use.` +
+      (cfg.station ? ` Airport observations: ${esc(cfg.station.icao)} via <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a>.` : "") +
+      ` Coastline and places: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain. No political borders are drawn. Times follow the ${esc(TZ)} time zone.`;
+    const dd = cfg.defaultDate ? cfg.defaultDate.split("-").map(Number) : null;
+    let s = dd ? nearestStep(localToUtc(dd[0], dd[1] - 1, dd[2], cfg.defaultHour ?? 12)) : null;
+    if (s == null) s = NS - 1;
+    tf = fromHash() ?? s;
+    $("#loading").remove(); resize(); drawStrip(); render(Math.round(tf));
+    let big = new URLSearchParams(location.search).has("large"); try { big = big || !!localStorage.getItem("qkh-large"); } catch {}
+    if (big && matchMedia("(min-width:901px)").matches) setLarge(true);
+    if (reduce) $("#play").disabled = true;
+    requestAnimationFrame(loop);
+  } catch (e) {
+    const l = $("#loading"); if (l) l.textContent = "";
+    const el = $("#err"); el.style.display = "block";
+    el.innerHTML = `Could not load the data (${esc(e.message)}). If you opened this file directly, serve the folder instead: <code>python3 -m http.server</code> and visit <code>http://localhost:8000</code>. Data files come from <code>python3 fetch.py</code> and <code>python3 prep.py</code>.`;
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
