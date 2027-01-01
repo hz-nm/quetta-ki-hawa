@@ -247,10 +247,16 @@ async function loadConfig() {
     location.reload();
   };
 }
+async function loadWind() {                         // wind.bin is compact; wind.json (base64) is the fallback for hosts that serve .bin as a download
+  try { const r = await fetch(DIR + "wind.bin"); if (r.ok) return new Int8Array(await r.arrayBuffer()); } catch {}
+  const s = atob((await getJSON(DIR + "wind.json")).b64), a = new Int8Array(s.length);
+  for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) << 24 >> 24;
+  return a;
+}
 async function load() {
   [meta, kar, land] = await Promise.all([getJSON(DIR + "meta.json"), getJSON(DIR + "city.json"), getJSON(DIR + "land.json")]);
   [obs, cmp, places] = await Promise.all([getJSON(DIR + "obs.json", 1), getJSON(DIR + "compare.json", 1), getJSON(DIR + "places.json", 1)]);
-  const raw = new Int8Array(await (await fetch(DIR + "wind.bin")).arrayBuffer());
+  const raw = await loadWind();
   NI = meta.lats.length; NJ = meta.lons.length; NS = meta.steps; N = NI * NJ;
   if (raw.length !== NS * N * 2) throw new Error("wind.bin does not match meta.json");
   lat0 = meta.lats[0]; lat1 = meta.lats[NI-1]; lon0 = meta.lons[0]; lon1 = meta.lons[NJ-1];
