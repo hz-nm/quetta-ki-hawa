@@ -27,7 +27,7 @@ canvas with no build step. It must be served over http (not opened as a file) so
 - `prep.py` adds Natural Earth land and towns, airport observations and `compare.json`.
 - Field names and units are defined once, in [data/DATA.md](data/DATA.md).
 - The shipped build covers **31 Dec 2025 to 30 Dec 2026** and opens on 29 Dec 2026, 17:00.
-  A link such as `#t=2026-07-15T17` opens any moment; `?city=lahore` opens another city.
+  A link such as `#karachi-2026-07-15-17` (city, local date, hour) opens any moment, and `#lahore` opens another city.
 
 ## Add your own city
 

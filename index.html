@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where does the wind come from?</title>
+<meta name="claude:search" content="An animated wind map of a year of weather-model data over a city and its surroundings, with a menu of cities such as Karachi, Gwadar, Muscat, Dubai, Doha and Lahore. Scrub a year-long strip, press play to watch particles flow, trace where the air came from in the last 48 hours, and place wind turbines to estimate energy. Dark map with coloured arrows, also known as a wind visualizer or earth-wind style map.">
 <style>
 :root{--bg:#0a1120;--card:#111b30;--line:#22304d;--text:#e8eef8;--mute:#9db0cb;--sea:#5b8def;--land:#d98c5f;--accent:#ffd166;--ar:.891}
 *{box-sizing:border-box}
@@ -223,7 +224,8 @@ async function getJSON(url, optional) {
 const bearingTo = (a, b) => (Math.atan2((b.lon - a.lon) * Math.cos(a.lat * rad), b.lat - a.lat) / rad + 360) % 360;
 async function loadConfig() {
   cities = (await getJSON("data/cities.json", 1)) || [];
-  const want = new URLSearchParams(location.search).get("city");
+  let want = new URLSearchParams(location.search).get("city") || parseHash().city;
+  if (!want) { try { want = localStorage.getItem("qkh-city"); } catch {} }     // last city this browser used
   const entry = want && cities.find(c => c.id === want);        // only cities listed in data/cities.json
   cfg = await getJSON(entry ? entry.config : "config.json");
   CITY = cfg.city; REF = cfg.reference || null; RADIUS_KM = REF ? REF.radiusKm || 150 : 0; TZ = cfg.timezone;
@@ -239,10 +241,10 @@ async function loadConfig() {
   const list = cities.length ? cities : [{id: cfg.id, name: CITY.name, config: "config.json"}];
   sel.innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
   sel.value = cfg.id;
-  sel.onchange = () => {
-    const c = list.find(x => x.id === sel.value), u = new URL(location.href);
-    u.hash = ""; if (c.config === "config.json") u.searchParams.delete("city"); else u.searchParams.set("city", c.id);
-    location.href = u.toString();
+  sel.onchange = () => {                                         // plain #name hashes are the only links artifact pages keep
+    try { localStorage.setItem("qkh-city", sel.value); } catch {}
+    try { history.replaceState(null, "", location.pathname + "#" + sel.value); } catch { location.hash = sel.value; }
+    location.reload();
   };
 }
 async function load() {
@@ -555,7 +557,7 @@ function render(step) {
     : `<span class="no">It did not pass near ${esc(REF.name)}</span> (closest ${Math.round(traj.near)} km; ${esc(REF.name)} is ${Math.round(stats.refKm)} km from ${esc(CITY.name)}).`);
   $("#path").innerHTML = verdict;
   if (typeof farmNowUI === "function" && farm) farmNowUI();
-  if (!playing) history.replaceState(null, "", "#t=" + isoKey(ms));
+  if (!playing) setHash(ms);
   shown = step;
 }
 function setStep(s) { tf = Math.max(0, Math.min(NS - 1, s)); if (Math.round(tf) !== shown) render(Math.round(tf)); else drawTop(); if (reduce) staticStreaks(); }
@@ -786,18 +788,20 @@ function build() {
   sw.addEventListener("pointerup", () => sw.onpointermove = null);
   $("#play").onclick = () => playing ? pause() : play();
   $("#bigmap").onclick = () => setLarge(!$("#main").classList.contains("large"));
-  $("#share").onclick = async () => { const b = $("#share"); try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied ✓"; } catch { prompt("Copy this link", location.href); } setTimeout(() => b.textContent = "Copy link", 1800); };
+  $("#share").onclick = async () => { const b = $("#share"); try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied ✓"; } catch { b.textContent = "Copy failed"; } setTimeout(() => b.textContent = "Copy link", 1800); };
   addEventListener("keydown", e => { if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)) return; if (e.key === " ") { e.preventDefault(); $("#play").click(); } if (e.key === "ArrowRight") { pause(); setStep(Math.round(tf) + 1); } if (e.key === "ArrowLeft") { pause(); setStep(Math.round(tf) - 1); } if (e.key.toLowerCase() === "l") $("#bigmap").click(); });
   addEventListener("hashchange", () => { const s = fromHash(); if (s != null && s !== Math.round(tf)) { pause(); setStep(s); } });
   new ResizeObserver(() => { resize(); drawStrip(); render(Math.round(tf)); }).observe(stage);
 }
 function nearestStep(ms) { const s = Math.round((ms - t0ms) / stepMs); return s >= 0 && s < NS ? s : null; }
-function fromHash() {
-  const m = /t=(\d{4})-(\d\d)-(\d\d)T(\d\d)/.exec(location.hash); if (!m) return null;
-  return nearestStep(localToUtc(+m[1], +m[2] - 1, +m[3], +m[4]));
+function parseHash() {                               // #karachi-2026-12-29-17  (city, local date, hour)  or just  #karachi
+  const h = location.hash.slice(1), m = /^([a-z0-9_-]+?)-(\d{4})-(\d\d)-(\d\d)-(\d\d)$/.exec(h) || /^()t=(\d{4})-(\d\d)-(\d\d)T(\d\d)$/.exec(h);
+  return m ? {city: m[1] || null, time: m.slice(2).map(Number)} : {city: /^[a-z0-9_-]+$/.test(h) ? h : null, time: null};
 }
+function fromHash() { const t = parseHash().time; return t ? nearestStep(localToUtc(t[0], t[1] - 1, t[2], t[3])) : null; }
+function setHash(ms) { try { history.replaceState(null, "", location.pathname + location.search + "#" + cfg.id + "-" + isoKey(ms).replace("T", "-")); } catch {} }
 function play() { if (reduce) return; playing = true; last = 0; $("#play").textContent = "❚❚ Pause"; $("#play").setAttribute("aria-pressed", "true"); }
-function pause() { if (!playing) return; playing = false; $("#play").textContent = "▶ Play"; $("#play").setAttribute("aria-pressed", "false"); history.replaceState(null, "", "#t=" + isoKey(stepMsAt(Math.round(tf)))); }
+function pause() { if (!playing) return; playing = false; $("#play").textContent = "▶ Play"; $("#play").setAttribute("aria-pressed", "false"); setHash(stepMsAt(Math.round(tf))); }
 function loop(now) {
   if (!reduce) {
     if (playing) { if (last) tf += (now - last) / 1000 * +$("#rate").value / 4; if (tf >= NS - 1) tf = 0; last = now; if (Math.round(tf) !== shown) render(Math.round(tf)); else drawTop(); }
